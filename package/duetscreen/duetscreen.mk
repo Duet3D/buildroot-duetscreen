@@ -49,9 +49,14 @@ endif
 BR_NO_CHECK_HASH_FOR += $(DUETSCREEN_SOURCE)
 
 # cmake-package build does not cd into the src directory unlike the configure step...
+# DuetScreen's version script is Python since its scripts were rewritten, and shell before
 define DUETSCREEN_BUILD_CMDS
 	cd $(@D); \
-	./scripts/update_version.sh "$$($(DUETSCREEN_GET_VERSION_CMD))"
+	if [ -f scripts/internal/update_version.py ]; then \
+		python3 scripts/internal/update_version.py "$$($(DUETSCREEN_GET_VERSION_CMD))"; \
+	else \
+		./scripts/update_version.sh "$$($(DUETSCREEN_GET_VERSION_CMD))"; \
+	fi
 	cd $(@D); \
 	$(TARGET_MAKE_ENV) $(DUETSCREEN_BUILD_ENV) $(BR2_CMAKE) --build --preset $(DUETSCREEN_PRESET) -j$(PARALLEL_JOBS) $(DUETSCREEN_BUILD_OPTS)
 endef
